@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meetlo Picasso settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icons/icon48.png" width="40" height="40" alt="" />
+        <div>
+          <h1>Meetlo Picasso settings</h1>
+          <p class="sub">Draw on top of any web page while you present.</p>
+        </div>
+      </header>
+
+      <section>
+        <h2>Shortcut to start and stop drawing</h2>
+        <p class="hint">Right now it is:</p>
+        <div id="field" class="field static"><span id="caps" class="caps"></span></div>
+        <div class="row">
+          <button id="chrome-shortcuts" class="btn" type="button">Change it in Chrome's shortcut page</button>
+        </div>
+        <p class="hint small">
+          Find "Meetlo Picasso" and click the box next to "Toggle drawing mode" to set your own keys.
+          Set its scope to <strong>Global</strong> to use it even when another window, such as Zoom, has focus.
+          If nothing opens, paste <code>chrome://extensions/shortcuts</code> into the address bar.
+        </p>
+        <ul class="notes">
+          <li>You can also start drawing by clicking the extension icon.</li>
+          <li>While drawing is open, the shortcut closes drawing. If you hid the toolbar, it shows the toolbar first.</li>
+          <li>It does not work on Chrome's own pages (chrome://…), the Chrome Web Store or the built-in PDF viewer.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>While drawing</h2>
+        <table>
+          <tbody>
+            <tr><th>1 2 3 4</th><td>Pen, highlighter, fading ink, eraser</td></tr>
+            <tr><th>R C A T</th><td>Rectangle, circle, arrow, text</td></tr>
+            <tr><th>[ ]</th><td>Thinner, thicker (six steps)</td></tr>
+            <tr><th>S</th><td>Shuffle colors</td></tr>
+            <tr><th>Shift</th><td>Straight line, square, circle, 45&deg; arrow</td></tr>
+            <tr><th>Space</th><td>Hold to click through to the page</td></tr>
+            <tr><th>I / H</th><td>Interact mode / hide toolbar (remembered; the shortcut shows it again)</td></tr>
+            <tr><th>Esc</th><td>Close and erase everything</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
