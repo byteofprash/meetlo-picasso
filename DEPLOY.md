@@ -12,7 +12,7 @@ Files to publish:
 ## Before going live
 
 1. **Chrome Store link.** The two "Download from Chrome Store" buttons in `site/index.html` (search for `chromewebstore.google.com/search`) currently point at a store search page. Once Google approves the item, replace both with the listing URL (`https://chromewebstore.google.com/detail/<name>/<id>`).
-2. **Contact email.** In `site/privacy/index.html`, replace `YOUR-EMAIL@byteofprash.com` with the real address (the same one verified in the Chrome Web Store account settings). Also keep `store-assets/privacy-policy.html` in sync, or delete that copy.
+2. **Contact email.** Set to prash2912@gmail.com in `site/privacy/index.html` and `store-assets/privacy-policy.html`. Keep it the same as the email verified in the Chrome Web Store account settings.
 3. Paste the final privacy URL into the Chrome Web Store "Privacy practices" tab.
 
 ## Do not change
