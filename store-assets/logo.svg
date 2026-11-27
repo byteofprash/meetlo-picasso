@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2150"/><stop offset="1" stop-color="#14121f"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35c8f0"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff5a5f"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#bg)"/>
+<g stroke="#14121f" stroke-width="3" stroke-linejoin="round">
+<polygon points="30,26 66,18 61,106 34,92" fill="#35c8f0"/>
+<polygon points="66,18 99,34 94,96 61,106" fill="#ff5a5f"/>
+<polygon points="66,18 99,34 80,50" fill="#a855f7"/>
+<circle cx="49" cy="52" r="11" fill="#ffd23f"/>
+<circle cx="82" cy="58" r="7" fill="#f4f2fb"/>
+<rect x="48" y="84" width="34" height="11" rx="2" fill="#a855f7" transform="rotate(-8 65 90)"/>
+</g>
+<circle cx="49" cy="52" r="4" fill="#14121f"/><circle cx="82" cy="58" r="3" fill="#14121f"/>
+<path d="M68 44 L63 76 M63 76 L56 67 M63 76 L72 69" fill="none" stroke="#f4f2fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
