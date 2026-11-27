@@ -765,6 +765,21 @@
     scheduleRender();
   }
 
+  // Pointer events on our overlay are composed, so they bubble out of the shadow DOM
+  // to the page (retargeted to the host). Pages treat that as an "outside click" and
+  // close dropdowns, popovers and menus. Stop them at the host so the page never sees
+  // them. (Pass-through mode bypasses the canvas entirely, so the page still gets clicks.)
+  for (const type of [
+    'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'mousemove',
+    'click', 'dblclick', 'auxclick', 'contextmenu', 'touchstart', 'touchend', 'touchmove',
+  ]) {
+    host.addEventListener(type, (ev) => ev.stopPropagation());
+  }
+
+  // Do not let a press on the canvas pull focus away from the page's focused element
+  // (that blur also closes many dropdowns). The text box and toolbar are unaffected.
+  canvas.addEventListener('mousedown', (e) => e.preventDefault());
+
   canvas.addEventListener('pointerdown', (e) => {
     if (!state.active || e.button !== 0) return;
     closeMenus();
