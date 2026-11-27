@@ -780,7 +780,7 @@
   // (that blur also closes many dropdowns). The text box and toolbar are unaffected.
   canvas.addEventListener('mousedown', (e) => e.preventDefault());
 
-  canvas.addEventListener('pointerdown', (e) => {
+  const onPointerDown = (e) => {
     if (!state.active || e.button !== 0) return;
     closeMenus();
     const p = pt(e);
@@ -805,9 +805,9 @@
       };
     }
     scheduleRender();
-  });
+  };
 
-  canvas.addEventListener('pointermove', (e) => {
+  const onPointerMove = (e) => {
     hover = pt(e);
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     if (eraseOp) {
@@ -831,10 +831,41 @@
       }
     }
     scheduleRender();
-  });
+  };
 
-  canvas.addEventListener('pointerup', endStroke);
-  canvas.addEventListener('pointercancel', endStroke);
+  // Drive drawing from a window-level CAPTURE listener. Capture runs window -> document -> target,
+  // so this fires before any document-level listener the page has (menus and popovers commonly
+  // close on a capture-phase pointerdown at the document). We handle the event, then stop it so
+  // the page never sees it. Only events that actually hit our canvas are touched.
+  const fromCanvas = (e) => e.composedPath && e.composedPath()[0] === canvas;
+  const drawHandlers = {
+    pointerdown: onPointerDown,
+    pointermove: onPointerMove,
+    pointerup: endStroke,
+    pointercancel: endStroke,
+  };
+  for (const type of Object.keys(drawHandlers)) {
+    window.addEventListener(
+      type,
+      (e) => {
+        if (!fromCanvas(e)) return;
+        drawHandlers[type](e);
+        e.stopPropagation();
+      },
+      true
+    );
+  }
+  for (const type of ['mousedown', 'mouseup', 'mousemove', 'click', 'dblclick', 'auxclick', 'contextmenu', 'touchstart', 'touchend', 'touchmove']) {
+    window.addEventListener(
+      type,
+      (e) => {
+        if (!fromCanvas(e)) return;
+        if (type === 'mousedown') e.preventDefault(); // keep focus where the page had it
+        e.stopPropagation();
+      },
+      true
+    );
+  }
   canvas.addEventListener('pointerleave', () => {
     hover = null;
     scheduleRender();
