@@ -42,11 +42,11 @@ Open the settings page (right-click the extension icon and choose **Options**, o
 | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z | Undo / redo |
 | **Esc** | Exit drawing mode |
 
-The mouse wheel still scrolls the page underneath while drawing.
+The mouse wheel is switched off while drawing, so the page cannot move out from under your marks. Press **I** or hold **Space** to scroll.
 
 ## Good to know
 
-- Drawings are attached to the screen, not the page, so they stay put when you scroll.
+- Drawings are attached to the screen, not the page, so scrolling is disabled while drawing. Use Interact (I) or hold Space to scroll, then draw again.
 - Not available on `chrome://` pages, the Chrome Web Store or the built-in PDF viewer (the icon shows "N/A").
 - The drawing layer covers the top page, not individual embedded iframes, though the shortcut itself works while focus is inside an iframe.
 - It cannot draw over Chrome's own UI (tabs, address bar) or other apps.
