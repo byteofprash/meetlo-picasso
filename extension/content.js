@@ -181,7 +181,7 @@
       <button class="ic" id="redo" tabindex="-1" title="Redo (Ctrl/Cmd+Shift+Z)">${svg('redo')}</button>
       <button class="ic" id="clear" tabindex="-1" title="Clear all drawings">${svg('clear')}</button>
       <span class="sep"></span>
-      <button class="ic" id="interact" tabindex="-1" title="Interact (I): let clicks and keys through to the page. Hold Space for a temporary pass-through.">${svg('interact')}</button>
+      <button class="ic" id="interact" tabindex="-1" title="Interact (I): let clicks, keys and scrolling through to the page. Hold Space for a temporary pass-through. Scrolling is off while drawing so your marks stay put.">${svg('interact')}</button>
       <button class="ic" id="settings" tabindex="-1" title="Settings (change the shortcut)">${svg('settings')}</button>
       <button class="ic" id="hide" tabindex="-1" title="Hide toolbar (H toggles it back)">${svg('hide')}</button>
       <button class="ic" id="close" tabindex="-1" title="Exit drawing mode and erase everything (Esc)">${svg('close')}</button>
@@ -871,41 +871,14 @@
     scheduleRender();
   });
 
-  // Forward wheel scrolling to whatever is under the overlay.
-  function scrollableAt(el, dx, dy) {
-    for (let n = el; n && n !== document.documentElement && n !== document.body; n = n.parentElement) {
-      const cs = getComputedStyle(n);
-      const canY = /(auto|scroll|overlay)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1;
-      const canX = /(auto|scroll|overlay)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1;
-      if (canY && dy && ((dy < 0 && n.scrollTop > 0) || (dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1))) return n;
-      if (canX && dx && ((dx < 0 && n.scrollLeft > 0) || (dx > 0 && n.scrollLeft + n.clientWidth < n.scrollWidth - 1))) return n;
-    }
-    return null;
-  }
-
-  canvas.addEventListener(
-    'wheel',
-    (e) => {
-      if (e.ctrlKey) return; // let browser zoom through
-      e.preventDefault();
-      let dx = e.deltaX;
-      let dy = e.deltaY;
-      if (e.deltaMode === 1) {
-        dx *= 16;
-        dy *= 16;
-      } else if (e.deltaMode === 2) {
-        dx *= H;
-        dy *= H;
-      }
-      canvas.style.pointerEvents = 'none';
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      canvas.style.pointerEvents = '';
-      const t = el && scrollableAt(el, dx, dy);
-      if (t) t.scrollBy(dx, dy);
-      else window.scrollBy(dx, dy);
-    },
-    { passive: false }
-  );
+  // Drawings live in viewport coordinates, so scrolling the page underneath would leave them
+  // behind. While drawing, swallow the wheel. Interact mode (I) or holding Space lets it through.
+  const blockWheel = (e) => {
+    if (e.ctrlKey) return; // let browser zoom through
+    e.preventDefault();
+  };
+  canvas.addEventListener('wheel', blockWheel, { passive: false });
+  bar.addEventListener('wheel', blockWheel, { passive: false });
 
   // --------------------------------------------------------------- toolbar
   function updateMode() {
