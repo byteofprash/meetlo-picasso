@@ -32,7 +32,8 @@
   const HISTORY_MAX = 200;
 
   // ----------------------------------------------------------------- state
-  const state = { active: false, tool: 'pen', interact: false, shuffle: false };
+  const state = { active: false, tool: 'pen', interact: false, shuffle: false, autoFade: false, autoSecs: 5 };
+  const AUTO_SECS = [2, 5, 10];
   const toolColor = {
     pen: '#ff3b30',
     highlighter: '#ffcc00',
@@ -99,6 +100,8 @@
     .ic { display: inline-flex; width: 30px; height: 30px; padding: 0; align-items: center; justify-content: center; }
     .ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
     #shuffle.on { background: linear-gradient(135deg, #a855f7, #ec4899, #f59e0b); color: #fff; }
+    .sec { height: 26px; padding: 0 9px; display: inline-flex; align-items: center; font: 600 12px system-ui, sans-serif; }
+    #hourglass.on { background: #ff9500; color: #fff; }
     #steps { display: flex; gap: 2px; align-items: center; }
     .st { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; }
     .st i { display: block; border-radius: 50%; background: currentColor; }
@@ -115,6 +118,7 @@
     ellipse: '<circle cx="12" cy="12" r="8"/>',
     arrow: '<path d="M5 19L19 5"/><path d="M9 5h10v10"/>',
     text: '<path d="M6 6h12"/><path d="M12 6v13"/><path d="M9 19h6"/>',
+    hourglass: '<path d="M6 3h12M6 21h12"/><path d="M7 3v3a5 5 0 0 0 2 4l3 2-3 2a5 5 0 0 0-2 4v3"/><path d="M17 3v3a5 5 0 0 1-2 4l-3 2 3 2a5 5 0 0 1 2 4v3"/>',
     shuffle: '<path d="M4 20 20 4M16 4h4v4M4 4l5 5M15 15l5 5M16 20h4v-4"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
@@ -177,6 +181,14 @@
         <button class="ic trigger" id="sizeBtn" tabindex="-1" title="Thickness (hover for the sizes)"><i class="sdot" id="sizeDot"></i></button>
         <span class="pop" id="sizePop"><span id="steps"></span></span>
       </span>
+      <span class="menu" id="fadeMenu">
+        <button class="ic trigger" id="hourglass" tabindex="-1" title="Disappearing ink: everything you draw fades away on its own (hover to pick 2, 5 or 10 seconds)">${svg('hourglass')}</button>
+        <span class="pop" id="fadePop">
+          <button class="sec" data-secs="2" tabindex="-1" title="Disappear after 2 seconds">2s</button>
+          <button class="sec" data-secs="5" tabindex="-1" title="Disappear after 5 seconds">5s</button>
+          <button class="sec" data-secs="10" tabindex="-1" title="Disappear after 10 seconds">10s</button>
+        </span>
+      </span>
       <span class="sep"></span>
       <button class="ic" id="undo" tabindex="-1" title="Undo (Ctrl/Cmd+Z)">${svg('undo')}</button>
       <button class="ic" id="redo" tabindex="-1" title="Redo (Ctrl/Cmd+Shift+Z)">${svg('redo')}</button>
@@ -226,7 +238,7 @@
 
   // ------------------------------------------------------------ hover menus
   // Color and thickness live in small popovers that open on hover (or on click/tap).
-  const menus = [btn('colorMenu'), btn('sizeMenu')];
+  const menus = [btn('colorMenu'), btn('sizeMenu'), btn('fadeMenu')];
   const closeTimers = new Map();
 
   function placeMenu(m) {
@@ -296,6 +308,8 @@
         pageInk: {
           v: 3, // 3 = six thickness steps; older saved step numbers mean something else, so they are dropped
           shuffle: state.shuffle,
+          autoFade: state.autoFade,
+          autoSecs: state.autoSecs,
           tool: state.tool === 'eraser' ? 'pen' : state.tool,
           toolColor,
           toolSize,
@@ -319,6 +333,8 @@
           if (!s) return;
           if (s.tool && toolColor[s.tool]) state.tool = s.tool;
           if (typeof s.shuffle === 'boolean') state.shuffle = s.shuffle;
+          if (typeof s.autoFade === 'boolean') state.autoFade = s.autoFade;
+          if (AUTO_SECS.includes(s.autoSecs)) state.autoSecs = s.autoSecs;
           Object.assign(toolColor, s.toolColor || {});
           if (s.v === 3 && s.toolSize) {
             for (const k of Object.keys(toolSize)) {
@@ -528,6 +544,9 @@
     ctx.restore();
   }
 
+  // Strokes made in disappearing-ink mode carry their own hold time; fading ink uses the default.
+  const holdOf = (s) => (s.holdMs != null ? s.holdMs : FADE_HOLD_MS);
+
   function frame(now) {
     raf = 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -536,11 +555,12 @@
 
     for (let i = fading.length - 1; i >= 0; i--) {
       const age = now - fading[i].endedAt;
-      if (age >= FADE_HOLD_MS + FADE_OUT_MS) fading.splice(i, 1);
+      if (age >= holdOf(fading[i]) + FADE_OUT_MS) fading.splice(i, 1);
     }
     for (const s of fading) {
       const age = now - s.endedAt;
-      const a = age <= FADE_HOLD_MS ? 1 : 1 - (age - FADE_HOLD_MS) / FADE_OUT_MS;
+      const hold = holdOf(s);
+      const a = age <= hold ? 1 : 1 - (age - hold) / FADE_OUT_MS;
       drawStroke(s, Math.max(0, a));
     }
 
@@ -730,8 +750,14 @@
       points: [textPos],
       grad: state.shuffle ? textGrad : null,
     };
-    strokes.push(s);
-    record({ type: 'add', stroke: s });
+    if (state.autoFade) {
+      s.endedAt = performance.now();
+      s.holdMs = state.autoSecs * 1000;
+      fading.push(s);
+    } else {
+      strokes.push(s);
+      record({ type: 'add', stroke: s });
+    }
     scheduleRender();
   }
 
@@ -752,6 +778,10 @@
     if (current) {
       if (current.tool === 'fade') {
         current.endedAt = performance.now();
+        fading.push(current);
+      } else if (state.autoFade) {
+        current.endedAt = performance.now();
+        current.holdMs = state.autoSecs * 1000;
         fading.push(current);
       } else {
         strokes.push(current);
@@ -912,6 +942,11 @@
       b.classList.toggle('on', state.tool !== 'eraser' && !state.shuffle && b.dataset.color === color());
     }
     btn('shuffle').classList.toggle('on', state.shuffle);
+    btn('hourglass').classList.toggle('on', state.autoFade);
+    btn('hourglass').title = state.autoFade
+      ? `Disappearing ink is ON (${state.autoSecs}s). Click to turn off, hover to change the time.`
+      : 'Disappearing ink: everything you draw fades away on its own (hover to pick 2, 5 or 10 seconds)';
+    for (const b of btn('fadePop').children) b.classList.toggle('on', state.autoFade && +b.dataset.secs === state.autoSecs);
     syncTriggers();
     swatches.style.opacity = state.tool === 'eraser' ? '.3' : '1';
     for (const b of stepsEl.children) b.classList.toggle('on', +b.dataset.step === toolSize[state.tool]);
@@ -958,11 +993,22 @@
     if (b.dataset.tool) return setTool(b.dataset.tool);
     if (b.dataset.color) return setColor(b.dataset.color);
     if (b.dataset.step) return setSize(+b.dataset.step);
+    if (b.dataset.secs) {
+      state.autoSecs = +b.dataset.secs;
+      state.autoFade = true; // picking a time turns the mode on
+      syncUI();
+      return save();
+    }
     switch (b.id) {
       case 'colorBtn':
         return openMenu(btn('colorMenu'));
       case 'sizeBtn':
         return openMenu(btn('sizeMenu'));
+      case 'hourglass':
+        state.autoFade = !state.autoFade;
+        syncUI();
+        save();
+        return state.autoFade ? openMenu(btn('fadeMenu')) : undefined;
       case 'undo':
         return undo();
       case 'redo':
