@@ -33,7 +33,7 @@
 
   // ----------------------------------------------------------------- state
   const state = { active: false, tool: 'pen', interact: false, shuffle: false, autoFade: false, autoSecs: 5 };
-  const AUTO_SECS = [2, 5, 10];
+  const AUTO_SECS = [1, 2, 5, 10];
   const toolColor = {
     pen: '#ff3b30',
     highlighter: '#ffcc00',
@@ -182,8 +182,9 @@
         <span class="pop" id="sizePop"><span id="steps"></span></span>
       </span>
       <span class="menu" id="fadeMenu">
-        <button class="ic trigger" id="hourglass" tabindex="-1" title="Disappearing ink: everything you draw fades away on its own (hover to pick 2, 5 or 10 seconds)">${svg('hourglass')}</button>
+        <button class="ic trigger" id="hourglass" tabindex="-1" title="Disappearing ink: everything you draw fades away on its own (hover to pick 1, 2, 5 or 10 seconds)">${svg('hourglass')}</button>
         <span class="pop" id="fadePop">
+          <button class="sec" data-secs="1" tabindex="-1" title="Disappear after 1 second">1s</button>
           <button class="sec" data-secs="2" tabindex="-1" title="Disappear after 2 seconds">2s</button>
           <button class="sec" data-secs="5" tabindex="-1" title="Disappear after 5 seconds">5s</button>
           <button class="sec" data-secs="10" tabindex="-1" title="Disappear after 10 seconds">10s</button>
@@ -945,7 +946,7 @@
     btn('hourglass').classList.toggle('on', state.autoFade);
     btn('hourglass').title = state.autoFade
       ? `Disappearing ink is ON (${state.autoSecs}s). Click to turn off, hover to change the time.`
-      : 'Disappearing ink: everything you draw fades away on its own (hover to pick 2, 5 or 10 seconds)';
+      : 'Disappearing ink: everything you draw fades away on its own (hover to pick 1, 2, 5 or 10 seconds)';
     for (const b of btn('fadePop').children) b.classList.toggle('on', state.autoFade && +b.dataset.secs === state.autoSecs);
     syncTriggers();
     swatches.style.opacity = state.tool === 'eraser' ? '.3' : '1';

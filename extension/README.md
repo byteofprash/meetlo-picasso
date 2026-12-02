@@ -13,7 +13,7 @@ Draw highlights, pen strokes and fading ink on top of any web page. Built for pr
 
 - Click the toolbar icon or press **Alt+Shift+D** (the default) to start drawing. Press it again, press **Esc**, or click the **✕** to close.
 - **Closing erases everything you drew.** Nothing carries over to the next time you open it.
-- **Disappearing ink (hourglass button).** Click it and everything you draw, whatever the tool, fades away on its own. Hover it to pick 2, 5 or 10 seconds (5 by default). Click again to turn it off. Marks made while it is on are not part of undo.
+- **Disappearing ink (hourglass button).** Click it and everything you draw, whatever the tool, fades away on its own. Hover it to pick 1, 2, 5 or 10 seconds (5 by default). Click again to turn it off. Marks made while it is on are not part of undo.
 - **The pointer shows what you are drawing.** The crosshair carries a small badge of the selected tool (pen, highlighter, fading ink, eraser, rectangle, circle, arrow or text).
 - **The toolbar remembers if you hid it** (**H** or the hide button), also the next time you open drawing or load a page. While it is hidden, pressing the shortcut (or the extension icon) brings the toolbar back instead of closing; press again to close.
 
