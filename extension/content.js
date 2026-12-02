@@ -71,6 +71,7 @@
 
   // ------------------------------------------------------------------- DOM
   const CSS = `
+    canvas:focus { outline: none; }
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; pointer-events: auto; }
     canvas.pass { pointer-events: none; }
     #bar { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; width: max-content; max-width: calc(100vw - 16px); padding: 6px 8px; box-sizing: border-box; background: rgba(28,28,30,.94); color: #f2f2f7; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.08); font: 500 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif; pointer-events: auto; user-select: none; -webkit-user-select: none; }
@@ -150,7 +151,7 @@
   const shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = `
     <style>${CSS}</style>
-    <canvas id="c"></canvas>
+    <canvas id="c" tabindex="-1"></canvas>
     <div id="te" contenteditable="plaintext-only" spellcheck="false"></div>
     <div id="bar">
       <div id="grip" title="Drag to move">&#8942;&#8942;</div>
@@ -783,6 +784,7 @@
   const onPointerDown = (e) => {
     if (!state.active || e.button !== 0) return;
     closeMenus();
+    reclaimKeys();
     const p = pt(e);
     hover = p;
     if (state.tool === 'text') {
@@ -881,8 +883,25 @@
   bar.addEventListener('wheel', blockWheel, { passive: false });
 
   // --------------------------------------------------------------- toolbar
+  // Apps like Google Docs and Slides keep keyboard focus inside a hidden iframe, so key presses
+  // never reach this page and the app handles them first (A opens presenter view, and so on).
+  // Pull focus onto our canvas so shortcuts reach us. Only do it when focus is on nothing in
+  // particular or inside an iframe, so we never steal it from a menu or input the user opened.
+  function reclaimKeys() {
+    if (!state.active || passThrough() || editing) return;
+    const a = document.activeElement;
+    if (!a || a === document.body || a === document.documentElement || a.tagName === 'IFRAME') {
+      try {
+        canvas.focus({ preventScroll: true });
+      } catch (_) {
+        /* ignore */
+      }
+    }
+  }
+
   function updateMode() {
     canvas.classList.toggle('pass', passThrough());
+    reclaimKeys();
     syncUI();
     scheduleRender();
   }
